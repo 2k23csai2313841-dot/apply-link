@@ -26,9 +26,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": "http://localhost:5000",
+      "/api": "https://traacker-bk.onrender.com",
       "/socket.io": {
-        target: "http://localhost:5000",
+        target: "https://traacker-bk.onrender.com",
         ws: true,
       },
     },
