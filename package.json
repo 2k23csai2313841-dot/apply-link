@@ -1,0 +1,24 @@
+{
+  "name": "mern-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.90.10",
+    "@vitejs/plugin-react": "^5.1.1",
+    "lucide-react": "^0.555.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.6",
+    "recharts": "^2.15.4",
+    "socket.io-client": "^4.8.4",
+    "vite": "^7.2.4"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
+}
