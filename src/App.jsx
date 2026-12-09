@@ -1897,6 +1897,15 @@ function CalendarPage() {
   const selectedEvents = events.filter(
     (event) => istDateKey(event.date) === selected,
   );
+  const getApplicationCounts = (dayEvents) => ({
+    added: dayEvents.filter((event) => event.kind === "created").length,
+    filled: dayEvents.filter((event) => event.kind === "filled").length,
+  });
+  const selectedCounts = getApplicationCounts(selectedEvents);
+  const todayEvents = events.filter(
+    (event) => istDateKey(event.date) === istDateKey(new Date()),
+  );
+  const todayCounts = getApplicationCounts(todayEvents);
   const monthName = new Intl.DateTimeFormat("en-IN", {
     month: "long",
     year: "numeric",
@@ -1966,19 +1975,19 @@ function CalendarPage() {
                 const dayEvents = events.filter(
                   (event) => istDateKey(event.date) === key,
                 );
-                const count = dayEvents.length;
+                const applicationCounts = getApplicationCounts(dayEvents);
                 return (
                   <button
                     key={key}
                     className={`calendar-day ${!current ? "outside" : ""} ${today ? "today" : ""} ${selected === key ? "selected" : ""}`}
                     onClick={() => setSelected(key)}
+                    aria-label={`${key}: ${applicationCounts.added} applications added, ${applicationCounts.filled} marked filled`}
                   >
                     <span className="day-number">{day.getUTCDate()}</span>
-                    {count > 0 && (
-                      <span className="day-event-count">
-                        {count} {count === 1 ? "event" : "events"}
-                      </span>
-                    )}
+                    <span className="day-application-counts">
+                      <span className="created">{applicationCounts.added} added</span>
+                      <span className="filled">{applicationCounts.filled} filled</span>
+                    </span>
                     <span className="day-dots">
                       {dayEvents.slice(0, 3).map((event) => (
                         <i key={event.id} className={event.kind} />
@@ -2004,47 +2013,58 @@ function CalendarPage() {
                 : "Daily overview"}
             </h2>
             {selected ? (
-              selectedEvents.length ? (
-                <div className="event-list">
-                  {selectedEvents.map((event) => {
-                    const app = data.applications.find(
-                      (item) =>
-                        String(item._id) === String(event.applicationId),
-                    );
-                    return (
-                      <article className="calendar-event" key={event.id}>
-                        <i className={`event-marker ${event.kind}`} />
-                        <div>
-                          <strong>{event.title}</strong>
-                          <small>
-                            {app?.role} ·{" "}
-                            {formatIST(event.date, { time: true })}
-                          </small>
-                          {app && (
-                            <a href={app.url} target="_blank" rel="noreferrer">
-                              Open link <ArrowRight size={12} />
-                            </a>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
+              <>
+                <div className="calendar-summary-grid">
+                  <div className="calendar-summary">
+                    <strong>{selectedCounts.added}</strong>
+                    <span>applications added</span>
+                  </div>
+                  <div className="calendar-summary">
+                    <strong>{selectedCounts.filled}</strong>
+                    <span>marked filled</span>
+                  </div>
                 </div>
-              ) : (
-                <p className="muted-copy">Nothing tracked on this day yet.</p>
-              )
+                {selectedEvents.length ? (
+                  <div className="event-list">
+                    {selectedEvents.map((event) => {
+                      const app = data.applications.find(
+                        (item) =>
+                          String(item._id) === String(event.applicationId),
+                      );
+                      return (
+                        <article className="calendar-event" key={event.id}>
+                          <i className={`event-marker ${event.kind}`} />
+                          <div>
+                            <strong>{event.title}</strong>
+                            <small>
+                              {app?.role} ·{" "}
+                              {formatIST(event.date, { time: true })}
+                            </small>
+                            {app && (
+                              <a href={app.url} target="_blank" rel="noreferrer">
+                                Open link <ArrowRight size={12} />
+                              </a>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="muted-copy">Nothing tracked on this day yet.</p>
+                )}
+              </>
             ) : (
               <>
-                <div className="calendar-summary">
-                  <strong>
-                    {
-                      events.filter(
-                        (event) =>
-                          istDateKey(event.date) === istDateKey(new Date()),
-                      ).length
-                    }
-                  </strong>
-                  <span>events today</span>
+                <div className="calendar-summary-grid">
+                  <div className="calendar-summary">
+                    <strong>{todayCounts.added}</strong>
+                    <span>applications added</span>
+                  </div>
+                  <div className="calendar-summary">
+                    <strong>{todayCounts.filled}</strong>
+                    <span>marked filled</span>
+                  </div>
                 </div>
                 <p className="muted-copy">
                   Select a date to see application activity and upcoming
