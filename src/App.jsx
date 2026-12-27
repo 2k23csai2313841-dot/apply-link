@@ -1046,6 +1046,7 @@ function ApplicationsPage({ forceCreate = false }) {
   const [editing, setEditing] = useState(null);
   const [pendingFill, setPendingFill] = useState(null);
   const [notice, setNotice] = useState("");
+  const [exporting, setExporting] = useState(false);
   const query = new URLSearchParams({ page, limit: 10, sort });
   if (search.trim()) query.set("search", search.trim());
   if (status) query.set("status", status);
@@ -1104,6 +1105,39 @@ function ApplicationsPage({ forceCreate = false }) {
       .catch(() => setNotice("Could not copy this link"));
   }
 
+  async function exportApplications() {
+    setExporting(true);
+    try {
+      const response = await fetch(`${API_URL}/api/export`, {
+        credentials: "include",
+      });
+      const contentType = response.headers.get("content-type") || "";
+      if (!response.ok) {
+        const errorData = contentType.includes("application/json")
+          ? await response.json()
+          : null;
+        throw new Error(errorData?.message || "Could not export applications");
+      }
+      if (!contentType.includes("text/csv")) {
+        throw new Error("The server returned an invalid CSV export");
+      }
+      const blob = await response.blob();
+      const downloadUrl = URL.createObjectURL(blob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = downloadUrl;
+      downloadLink.download = "applytrack-applications.csv";
+      document.body.append(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      setNotice("Applications exported");
+    } catch (requestError) {
+      setNotice(requestError.message || "Could not export applications");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   async function confirmFilled() {
     const application = pendingFill;
     setPendingFill(null);
@@ -1117,13 +1151,14 @@ function ApplicationsPage({ forceCreate = false }) {
         title="Applications"
         description="Keep every role, deadline, and next step in one place."
       >
-        <a
+        <button
           className="button secondary"
-          href="/api/export"
-          download
+          type="button"
+          onClick={exportApplications}
+          disabled={exporting}
         >
-          <ArrowDownToLine size={15} /> Export CSV
-        </a>
+          <ArrowDownToLine size={15} /> {exporting ? "Preparing CSV…" : "Export CSV"}
+        </button>
         <button
           className="button primary"
           onClick={() => {
