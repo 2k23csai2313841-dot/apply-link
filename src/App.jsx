@@ -98,7 +98,8 @@ const money = (value, currency = "INR") =>
 function describeSession(userAgent = "") {
   const agent = userAgent.toLowerCase();
   const device =
-    /ipad|tablet/.test(agent) || (/android/.test(agent) && !/mobile/.test(agent))
+    /ipad|tablet/.test(agent) ||
+    (/android/.test(agent) && !/mobile/.test(agent))
       ? "Tablet"
       : /mobile|iphone|ipod|android/.test(agent)
         ? "Mobile"
@@ -279,7 +280,12 @@ function AuthPage({ mode }) {
         <form className="auth-form" onSubmit={submit}>
           {mode === "signup" && (
             <label>
-              <span>Full name <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Full name{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 autoComplete="name"
                 value={values.name}
@@ -293,7 +299,12 @@ function AuthPage({ mode }) {
           )}
           {mode !== "reset" && (
             <label>
-              <span>Email address <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Email address{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 type="email"
                 autoComplete="email"
@@ -306,7 +317,12 @@ function AuthPage({ mode }) {
           )}
           {(mode === "login" || mode === "signup" || mode === "reset") && (
             <label>
-              <span>Password <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Password{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <span className="password-wrap">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -345,7 +361,12 @@ function AuthPage({ mode }) {
           )}
           {(mode === "signup" || mode === "reset") && (
             <label>
-              <span>Confirm password <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Confirm password{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
@@ -668,7 +689,9 @@ function AppLayout() {
                               {activityActionText[item.action] || "Updated"}{" "}
                               <strong>{item.companyName}</strong>
                             </span>
-                            <time>{formatIST(item.occurredAt, { time: true })}</time>
+                            <time>
+                              {formatIST(item.occurredAt, { time: true })}
+                            </time>
                           </span>
                         </button>
                       ))}
@@ -760,6 +783,10 @@ function PageHeading({ eyebrow, title, description, children }) {
   );
 }
 
+function getAverageDailyRating(filledCount, dailyTarget) {
+  return Math.min(filledCount / dailyTarget, 10).toFixed(1);
+}
+
 const motivationalQuotes = [
   "Every form you complete is one more door you have opened.",
   "Consistency turns a long search into steady progress.",
@@ -847,9 +874,7 @@ function Dashboard({ navigate }) {
   const weeklyGoalDays = weekly.filter(
     (day) => day.filled >= dailyTarget,
   ).length;
-  const weeklyAverageScore = weekly.length
-    ? (weeklyFilled / weekly.length).toFixed(1)
-    : "0.0";
+  const weeklyAverageScore = getAverageDailyRating(weeklyFilled, dailyTarget);
   return (
     <>
       <PageHeading
@@ -1064,7 +1089,9 @@ function Dashboard({ navigate }) {
                   <TrendingUp size={16} />
                 </div>
                 <div>
-                  <strong>{filledToday} / {dailyTarget} filled today</strong>
+                  <strong>
+                    {filledToday} / {dailyTarget} filled today
+                  </strong>
                   <small>
                     {filledToday >= dailyTarget
                       ? "Daily target reached"
@@ -1107,11 +1134,17 @@ function Dashboard({ navigate }) {
                 <span>Forms filled</span>
               </div>
               <div>
-                <strong>{weeklyAverageScore}<small>/{dailyTarget}</small></strong>
-                <span>Average daily score</span>
+                <strong>
+                  {weeklyAverageScore}
+                  <small>/10</small>
+                </strong>
+                <span>Average daily rating</span>
               </div>
               <div>
-                <strong>{weeklyGoalDays}<small>/7</small></strong>
+                <strong>
+                  {weeklyGoalDays}
+                  <small>/7</small>
+                </strong>
                 <span>Daily goals reached</span>
               </div>
             </div>
@@ -1179,9 +1212,7 @@ function Dashboard({ navigate }) {
                         </p>
                         <span>{item.role}</span>
                       </div>
-                      <time>
-                        {formatIST(item.occurredAt, { time: true })}
-                      </time>
+                      <time>{formatIST(item.occurredAt, { time: true })}</time>
                     </article>
                   ))}
                 </div>
@@ -1344,7 +1375,8 @@ function ApplicationsPage({ forceCreate = false }) {
           onClick={exportApplications}
           disabled={exporting}
         >
-          <ArrowDownToLine size={15} /> {exporting ? "Preparing CSV…" : "Export CSV"}
+          <ArrowDownToLine size={15} />{" "}
+          {exporting ? "Preparing CSV…" : "Export CSV"}
         </button>
         <button
           className="button primary"
@@ -1572,16 +1604,16 @@ function ApplicationTable({
                 </span>
               </td>
               <td className="package-cell">
-                {application.type === "internship"
-                  ? (
-                    <>
-                      <div>{money(application.stipendInr)}/mo</div>
-                      {application.ppoLpa != null && (
-                        <small>PPO: {application.ppoLpa} LPA</small>
-                      )}
-                    </>
-                  )
-                  : `${application.packageLpa ?? "—"}${application.packageLpa ? " LPA" : ""}`}
+                {application.type === "internship" ? (
+                  <>
+                    <div>{money(application.stipendInr)}/mo</div>
+                    {application.ppoLpa != null && (
+                      <small>PPO: {application.ppoLpa} LPA</small>
+                    )}
+                  </>
+                ) : (
+                  `${application.packageLpa ?? "—"}${application.packageLpa ? " LPA" : ""}`
+                )}
               </td>
               <td className="date-cell">
                 {formatIST(application.createdAt, { time: true })}
@@ -1764,7 +1796,12 @@ function ApplicationModal({ application, onClose, onSaved }) {
         <form className="application-form" onSubmit={submit}>
           <div className="form-grid">
             <label>
-              <span>Company name <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Company name{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 value={form.companyName}
                 onChange={update("companyName")}
@@ -1774,7 +1811,12 @@ function ApplicationModal({ application, onClose, onSaved }) {
               />
             </label>
             <label>
-              <span>Job role <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Job role{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 value={form.role}
                 onChange={update("role")}
@@ -1784,7 +1826,12 @@ function ApplicationModal({ application, onClose, onSaved }) {
               />
             </label>
             <label className="span-two">
-              <span>Application link <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Application link{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <input
                 type="url"
                 value={form.url}
@@ -1794,7 +1841,12 @@ function ApplicationModal({ application, onClose, onSaved }) {
               />
             </label>
             <label>
-              <span>Opportunity type <span className="required-asterisk" aria-hidden="true">*</span></span>
+              <span>
+                Opportunity type{" "}
+                <span className="required-asterisk" aria-hidden="true">
+                  *
+                </span>
+              </span>
               <select value={form.type} onChange={update("type")}>
                 <option value="internship">Internship</option>
                 <option value="full_time">Full-time job</option>
@@ -1803,7 +1855,12 @@ function ApplicationModal({ application, onClose, onSaved }) {
             {form.type === "internship" ? (
               <>
                 <label>
-                  <span>Monthly stipend (INR) <span className="required-asterisk" aria-hidden="true">*</span></span>
+                  <span>
+                    Monthly stipend (INR){" "}
+                    <span className="required-asterisk" aria-hidden="true">
+                      *
+                    </span>
+                  </span>
                   <input
                     type="number"
                     min="0"
@@ -2133,7 +2190,9 @@ function SubmissionConfirmDialog({ application, onCancel, onConfirm }) {
         aria-labelledby="submission-dialog-title"
         aria-describedby="submission-dialog-description"
       >
-        <div className="submission-icon"><Check size={19} /></div>
+        <div className="submission-icon">
+          <Check size={19} />
+        </div>
         <p className="eyebrow">APPLICATION CHECK-IN</p>
         <h2 id="submission-dialog-title">Did you submit the application?</h2>
         <p id="submission-dialog-description">
@@ -2203,7 +2262,9 @@ function DeleteConfirmDialog({ application, onCancel, onConfirm }) {
         aria-labelledby="delete-dialog-title"
         aria-describedby="delete-dialog-description"
       >
-        <div className="delete-icon"><Trash2 size={19} /></div>
+        <div className="delete-icon">
+          <Trash2 size={19} />
+        </div>
         <p className="eyebrow">DELETE APPLICATION</p>
         <h2 id="delete-dialog-title">Are you sure?</h2>
         <p id="delete-dialog-description">
@@ -2359,8 +2420,12 @@ function CalendarPage() {
                   >
                     <span className="day-number">{day.getUTCDate()}</span>
                     <span className="day-application-counts">
-                      <span className="created">{applicationCounts.added} added</span>
-                      <span className="filled">{applicationCounts.filled} filled</span>
+                      <span className="created">
+                        {applicationCounts.added} added
+                      </span>
+                      <span className="filled">
+                        {applicationCounts.filled} filled
+                      </span>
                       <span className="day-score">
                         {dailyScore}/{dailyTarget} score
                       </span>
@@ -2404,7 +2469,9 @@ function CalendarPage() {
                 <div className="calendar-daily-score">
                   <div>
                     <span>Daily score</span>
-                    <strong>{selectedScore}/{dailyTarget}</strong>
+                    <strong>
+                      {selectedScore}/{dailyTarget}
+                    </strong>
                   </div>
                   <p>
                     {selectedCounts.filled} applications filled against your
@@ -2443,7 +2510,11 @@ function CalendarPage() {
                               {formatIST(event.date, { time: true })}
                             </small>
                             {app && (
-                              <a href={app.url} target="_blank" rel="noreferrer">
+                              <a
+                                href={app.url}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
                                 Open link <ArrowRight size={12} />
                               </a>
                             )}
@@ -2471,11 +2542,13 @@ function CalendarPage() {
                 <div className="calendar-daily-score">
                   <div>
                     <span>Today&apos;s score</span>
-                    <strong>{todayScore}/{dailyTarget}</strong>
+                    <strong>
+                      {todayScore}/{dailyTarget}
+                    </strong>
                   </div>
                   <p>
-                    {todayCounts.filled} applications filled against your
-                    daily target of {dailyTarget}
+                    {todayCounts.filled} applications filled against your daily
+                    target of {dailyTarget}
                   </p>
                   <p>
                     Score = forms filled ÷ daily target. Filling more than the
@@ -2508,10 +2581,11 @@ function CalendarPage() {
 
 function AnalyticsPage() {
   const [days, setDays] = useState(7);
-  const { data: dashboard, isLoading, error } = useResource(
-    ["dashboard", "analytics", days],
-    `/dashboard?days=${days}`,
-  );
+  const {
+    data: dashboard,
+    isLoading,
+    error,
+  } = useResource(["dashboard", "analytics", days], `/dashboard?days=${days}`);
   const stats = dashboard?.stats || {};
   const activity = dashboard?.activity || [];
   const dailyTarget = stats.target || 5;
@@ -2533,11 +2607,9 @@ function AnalyticsPage() {
       ? "New"
       : "0%";
   const filledChangeDetail = `${totalFilledInPeriod} this period · ${previousFilledInPeriod} previous ${days} days`;
-  const goalDays = activity.filter(
-    (day) => day.filled >= dailyTarget,
-  ).length;
+  const goalDays = activity.filter((day) => day.filled >= dailyTarget).length;
   const averageDailyScore = activity.length
-    ? (totalFilledInPeriod / activity.length).toFixed(1)
+    ? getAverageDailyRating(totalFilledInPeriod, dailyTarget)
     : "0.0";
   const bestDay = activity.reduce(
     (best, day) => (day.filled > (best?.filled ?? 0) ? day : best),
@@ -2631,16 +2703,19 @@ function AnalyticsPage() {
                 <small>During the selected period</small>
               </article>
               <article className="analytics-insight-card">
-                <span>Average daily score</span>
+                <span>Average daily rating</span>
                 <strong>
                   {averageDailyScore}
-                  <small>/{dailyTarget}</small>
+                  <small>/10</small>
                 </strong>
-                <small>Daily progress against your target</small>
+                <small>Period filled ÷ daily target · capped at 10</small>
               </article>
               <article className="analytics-insight-card">
                 <span>Target-hit days</span>
-                <strong>{goalDays}<small>/{days}</small></strong>
+                <strong>
+                  {goalDays}
+                  <small>/{days}</small>
+                </strong>
                 <small>Days with {dailyTarget}+ forms filled</small>
               </article>
               <article className="analytics-insight-card">
@@ -3088,7 +3163,10 @@ function SettingsPage({ user, onUpdate, theme, setTheme, onLogout }) {
           </div>
           <span className="timezone-chip">Asia/Kolkata · IST</span>
         </div>
-        <section className="sessions-section" aria-labelledby="sessions-heading">
+        <section
+          className="sessions-section"
+          aria-labelledby="sessions-heading"
+        >
           <div className="sessions-heading">
             <div>
               <h2 id="sessions-heading">Active devices</h2>
@@ -3196,7 +3274,12 @@ function ProfilePage({ user, onUpdate }) {
         </div>
         <form onSubmit={submit} className="profile-form">
           <label>
-            <span>Full name <span className="required-asterisk" aria-hidden="true">*</span></span>
+            <span>
+              Full name{" "}
+              <span className="required-asterisk" aria-hidden="true">
+                *
+              </span>
+            </span>
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
